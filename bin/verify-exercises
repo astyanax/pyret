@@ -18,16 +18,45 @@
 # Example:
 # ./bin/verify-exercises.sh
 
+SUCCESS=0
 # Verify the Concept Exercises
 for concept_exercise_dir in ./exercises/concept/*/; do
-    if [ -d $concept_exercise_dir ]; then
-        echo "Checking $(basename "${concept_exercise_dir}") exercise..."
-        # TODO: run command to verify that the exemplar solution passes the tests
+    if [[ $SUCCESS -eq 0 && -d $concept_exercise_dir ]]; then
+        exercise=$(basename "${concept_exercise_dir}")
+        echo "Checking $exercise exercise..."
+
+        concept_exercise_dir=${concept_exercise_dir%/}
+        if [ -f "$concept_exercise_dir/$exercise".arr ]; then
+            mv "$concept_exercise_dir/$exercise".arr "$concept_exercise_dir/$exercise".arr.bak
+            mv "$concept_exercise_dir/.meta/exemplar.arr" "$concept_exercise_dir/$exercise".arr
+
+            test_file="$concept_exercise_dir/$exercise"-test.arr
+
+            redirect_file="$concept_exercise_dir/$exercise".out
+            npx pyret -q $test_file &> $redirect_file
+            test_output=$(cat $redirect_file)
+            rm $redirect_file
+            test_success=$(echo "${test_output}" | grep -c -E 'Looks shipshape')
+
+            if [[ $test_success -le 0 ]]; then
+                echo "FAILURE: $exercise"
+                echo "${test_output}"
+                SUCCESS=1
+            fi
+        fi
     fi
 done
 
+for concept_exercise_dir in ./exercises/concept/*/; do
+    if [ -d $concept_exercise_dir ]; then
+        exercise=$(basename "${concept_exercise_dir}")
+        if [ -f "$concept_exercise_dir/$exercise".arr.bak ]; then
+            mv "$concept_exercise_dir/$exercise".arr "$concept_exercise_dir/.meta/exemplar.arr"
+            mv "$concept_exercise_dir/$exercise".arr.bak "$concept_exercise_dir/$exercise".arr
+        fi
+    fi
+done
 
-SUCCESS=0
 # Verify the Practice Exercises
 for practice_exercise_dir in ./exercises/practice/*/; do
     if [[ $SUCCESS -eq 0 && -d $practice_exercise_dir ]]; then
