@@ -13,6 +13,10 @@ Currently, the pyret-npm package is only compatible with Linux and MacOS.
 Windows users will need to install pyret-npm using either WSL or a virtual machine.
 ~~~~
 
+If you prefer not to install anything, you can solve exercises in [Pyret's online IDE][code-pyret] instead.
+The exercises use `use context starter2024`, so change the IDE's default `use context` line to match it (see [Testing][tests]).
+
+[code-pyret]: https://code.pyret.org/
 [pyret-npm]: https://www.npmjs.com/package/pyret-npm
 [tests]: ./tests
 [download]: https://nodejs.org/en/download

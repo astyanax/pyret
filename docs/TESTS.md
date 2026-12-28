@@ -38,6 +38,12 @@ To run the tests, either use `exercism test` if you've downloaded the official E
 Pyret will run the test suite which consists of a series of labeled `check` blocks that test your solution file against specific inputs and expected results.
 A critical part of this process is explicitly exporting portions of your code so the test suite can see it.
 
+## use context
+
+Every exercise test file and solution starts with the line `use context starter2024`.
+This selects the libraries that pyret-npm supports, so keep the line as it is when running tests locally.
+If you solve an exercise in [Pyret's online IDE][code-pyret] instead, the IDE inserts `use context essentials` followed by the current year; change that line to `use context starter2024` so the IDE matches the libraries the exercises use.
+
 ## provide
 
 Tests on this track will import your file, allowing access to anything explicitly exported from your code.
@@ -81,6 +87,7 @@ end
 
 All exercise stubs will have either `provide` or `provide-types` statements set up for your use.
 
+[code-pyret]: https://code.pyret.org/
 [provide-statement]: https://pyret.org/docs/latest/Provide_Statements.html
 [shadowing]: https://pyret.org/docs/latest/Bindings.html#%28part._s~3ashadowing%29
 [data-definition]: https://pyret.org/docs/latest/s_declarations.html#%28elem._%28bnf-prod._%28.Pyret._data-decl%29%29%29

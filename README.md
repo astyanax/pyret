@@ -6,10 +6,10 @@ Exercism exercises in Pyret.
 
 ## Setup
 
-If you're solving Exercism exercises offline, you'll need a recent copy of [pyret-npm](https://www.npmjs.com/package/pyret-npm) (0.0.27+).
+If you're solving Exercism exercises offline, you'll need a recent copy of [pyret-npm](https://www.npmjs.com/package/pyret-npm) (the version pinned in `package.json`).
 Currently, pyret-npm works on Linux and MacOS platforms although Windows users can run it via the [WSL](https://learn.microsoft.com/en-us/windows/wsl/).
 However, you can also use [Pyret's online IDE](https://code.pyret.org/).
-In that case, you'll need to switch from the IDE's default `essentials2021` namespace to the older `starter2024` supported by pyret-npm.
+In that case, you'll need to change the IDE's default `use context` line (`essentials` plus the current year) to `starter2024`, which pyret-npm supports and every exercise file uses.
 
 ## Support
 
