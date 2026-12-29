@@ -27,10 +27,17 @@ for concept_exercise_dir in ./exercises/concept/*/; do
 
         concept_exercise_dir=${concept_exercise_dir%/}
         if [ -f "$concept_exercise_dir/$exercise".arr ]; then
+            test_file="$concept_exercise_dir/$exercise"-test.arr
+
+            check_blocks=$(grep -c -E '^check([[:space:]].*)?:[[:space:]]*$' "$test_file" 2>/dev/null || true)
+            if [ "${check_blocks:-0}" -eq 0 ]; then
+                echo "FAILURE: $exercise (no check blocks in $test_file)"
+                SUCCESS=1
+                continue
+            fi
+
             mv "$concept_exercise_dir/$exercise".arr "$concept_exercise_dir/$exercise".arr.bak
             mv "$concept_exercise_dir/.meta/exemplar.arr" "$concept_exercise_dir/$exercise".arr
-
-            test_file="$concept_exercise_dir/$exercise"-test.arr
 
             redirect_file="$concept_exercise_dir/$exercise".out
             npx pyret -q $test_file &> $redirect_file
@@ -65,10 +72,17 @@ for practice_exercise_dir in ./exercises/practice/*/; do
         
         practice_exercise_dir=${practice_exercise_dir%/}
         if [ -f "$practice_exercise_dir/$exercise".arr ]; then
+            test_file="$practice_exercise_dir/$exercise"-test.arr
+
+            check_blocks=$(grep -c -E '^check([[:space:]].*)?:[[:space:]]*$' "$test_file" 2>/dev/null || true)
+            if [ "${check_blocks:-0}" -eq 0 ]; then
+                echo "FAILURE: $exercise (no check blocks in $test_file)"
+                SUCCESS=1
+                continue
+            fi
+
             mv "$practice_exercise_dir/$exercise".arr "$practice_exercise_dir/$exercise".arr.bak
             mv "$practice_exercise_dir/.meta/example.arr" "$practice_exercise_dir/$exercise".arr
-
-            test_file="$practice_exercise_dir/$exercise"-test.arr
 
             redirect_file="$practice_exercise_dir/$exercise".out
             npx pyret -q $test_file &> $redirect_file
