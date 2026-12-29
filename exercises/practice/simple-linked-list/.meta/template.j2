@@ -1,0 +1,58 @@
+{%- import "generator_macros.j2" as macros -%}
+
+{%- macro test_case(case) -%}
+{%- set ns = namespace(counter=0, lines=[]) -%}
+{%- set state = namespace(expr="empty-list") -%}
+{%- for value in case.input.get("initialValues", []) -%}
+  {%- set state.expr = state.expr ~ ".push(" ~ (value | quote) ~ ")" -%}
+{%- endfor -%}
+{%- for op in case.input.operations -%}
+  {%- if op.operation == "push" -%}
+    {%- set state.expr = state.expr ~ ".push(" ~ (op.value | quote) ~ ")" -%}
+  {%- elif op.operation == "reverse" -%}
+    {%- set state.expr = state.expr ~ ".reverse()" -%}
+  {%- elif op.operation == "count" -%}
+    {%- set _ = ns.lines.append(state.expr ~ ".count() is " ~ (op.expected | quote)) -%}
+  {%- elif op.operation == "peek" -%}
+    {%- if op.expected is mapping and "error" in op.expected -%}
+      {%- set _ = ns.lines.append(state.expr ~ '.peek() raises "' ~ op.expected.error ~ '"') -%}
+    {%- else -%}
+      {%- set _ = ns.lines.append(state.expr ~ ".peek() is " ~ (op.expected | quote)) -%}
+    {%- endif -%}
+  {%- elif op.operation == "toList" -%}
+    {%- set _ = ns.lines.append(state.expr ~ ".to-list() is " ~ (op.expected | quote)) -%}
+  {%- elif op.operation == "pop" -%}
+    {%- if op.expected is mapping and "error" in op.expected -%}
+      {%- set _ = ns.lines.append(state.expr ~ '.pop() raises "' ~ op.expected.error ~ '"') -%}
+    {%- else -%}
+      {%- set _ = ns.lines.append(state.expr ~ ".peek() is " ~ (op.expected | quote)) -%}
+      {%- if not loop.last -%}
+        {%- set ns.counter = ns.counter + 1 -%}
+        {%- set name = "list" ~ ns.counter -%}
+        {%- set _ = ns.lines.append(name ~ " = " ~ state.expr ~ ".pop()") -%}
+        {%- set state.expr = name -%}
+      {%- else -%}
+        {%- set _ = ns.lines.append(state.expr ~ ".pop()") -%}
+      {%- endif -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- if ns.lines | length == 0 -%}
+  {%- set _ = ns.lines.append(state.expr) -%}
+{%- elif ns.lines[-1].startswith("list") and " = " in ns.lines[-1] -%}
+  {%- set _ = ns.lines.append(state.expr) -%}
+{%- endif -%}
+check {{ case.descriptions | join(" -> ") | quote }}:
+  {%- for line in ns.lines %}
+  {{ line }}
+  {%- endfor %}
+end
+{%- endmacro -%}
+
+{{ macros.header() }}
+
+{{ include_solution }}
+{%- for case in cases %}
+
+{{ test_case(case) }}
+{%- endfor %}

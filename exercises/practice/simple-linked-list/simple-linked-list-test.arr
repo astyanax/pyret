@@ -2,113 +2,134 @@ use context starter2024
 
 include file("simple-linked-list.arr")
 
-# No canonical data available for this exercise so these have been ported from Python and F#
-
-check "empty list has length zero":
-  empty-list.length() is 0
+check "count -> Empty list has length of zero":
+  empty-list.count() is 0
 end
 
-check "singleton list has length one":
-  linked-list(1, empty-list).length() is 1
+check "count -> Singleton list has length of one":
+  empty-list.push(1).count() is 1
 end
 
-check "non-empty list has correct length":
-  result = empty-list
-    ^ linked-list(3, _)
-    ^ linked-list(2, _)
-    ^ linked-list(1, _)
-
-  result.length() is 3
+check "count -> Non-empty list has correct length":
+  empty-list.push(1).push(2).push(3).count() is 3
 end
 
-check "singleton list has head":
-  linked-list(1, empty-list).get-head() is 1
+check "pop -> Pop from empty list is an error":
+  empty-list.pop() raises "list is empty"
 end
 
-check "non-empty list has correct head":
-  result = empty-list
-    ^ linked-list(1, _)
-    ^ linked-list(2, _)
-
-  result.get-head() is 2
+check "pop -> Can pop from singleton list":
+  empty-list.push(1).peek() is 1
+  empty-list.push(1).pop()
 end
 
-check "can push to non-empty list":
-  result = empty-list
-    ^ linked-list(3, _)
-    ^ linked-list(2, _)
-    ^ linked-list(1, _)
-  
-  result.push(4).length() is 4
+check "pop -> Can pop from non-empty list":
+  empty-list.push(1).push(2).peek() is 2
+  empty-list.push(1).push(2).pop()
 end
 
-check "pushing to empty list changes head":
-  result = empty-list.push(5)
-  
-  result.length() is 1
-  result.get-head() is 5
+check "pop -> Can pop multiple items":
+  empty-list.push(1).push(2).peek() is 2
+  list1 = empty-list.push(1).push(2).pop()
+  list1.peek() is 1
+  list1.pop()
 end
 
-check "can access second element in list":
-  result = empty-list
-    ^ linked-list(3, _)
-    ^ linked-list(4, _)
-    ^ linked-list(5, _)
-
-  result.get-tail().get-head() is 4
+check "pop -> Pop updates the count":
+  empty-list.push(1).push(2).count() is 2
+  empty-list.push(1).push(2).peek() is 2
+  list1 = empty-list.push(1).push(2).pop()
+  list1.count() is 1
+  list1.peek() is 1
+  list2 = list1.pop()
+  list2.count() is 0
 end
 
-check "test singleton list head has no tail":
-  linked-list(1, empty-list).get-tail() is empty-list
+check "push -> Can push to an empty list":
+  empty-list.push(1)
 end
 
-check "non-empty list traverse":
-  my-list = range(0, 11).foldl(
-    lam(elt, acc):
-    acc.push(elt)
-    end,
-    empty-list)
-  
-  traversed = range(-10, 0).foldl(
-    lam(n, acc) block:
-      acc.get-head() is num-abs(n)
-      acc.get-tail()
-    end,
-    my-list)
-
-  traversed.get-tail() is empty-list
+check "push -> Can push to a non-empty list":
+  empty-list.push(1).push(2).push(3)
 end
 
-check "empty linked list to list is empty":
+check "push -> Push updates count":
+  empty-list.push(1).push(2).push(3).count() is 3
+end
+
+check "push -> Push and pop":
+  empty-list.push(1).push(2).peek() is 2
+  list1 = empty-list.push(1).push(2).pop()
+  list1.push(3).count() is 2
+  list1.push(3).peek() is 3
+  list2 = list1.push(3).pop()
+  list2.peek() is 1
+  list3 = list2.pop()
+  list3.count() is 0
+end
+
+check "peek -> Peek on empty list is an error":
+  empty-list.peek() raises "list is empty"
+end
+
+check "peek -> Can peek on singleton list":
+  empty-list.push(1).peek() is 1
+end
+
+check "peek -> Can peek on non-empty list":
+  empty-list.push(1).push(2).peek() is 2
+end
+
+check "peek -> Peek does not change the count":
+  empty-list.push(1).push(2).peek() is 2
+  empty-list.push(1).push(2).count() is 2
+end
+
+check "peek -> Can peek after a pop and push":
+  empty-list.push(1).push(2).peek() is 2
+  empty-list.push(1).push(2).peek() is 2
+  list1 = empty-list.push(1).push(2).pop()
+  list1.peek() is 1
+  list1.push(3).peek() is 3
+end
+
+check "toList LIFO -> Empty linked list to list is empty":
   empty-list.to-list() is [list: ]
 end
 
-check "singleton linked list to list with single element":
-  linked-list(1, empty-list).to-list() is [list: 1]
+check "toList LIFO -> To list with multiple values":
+  empty-list.push(1).push(2).push(3).to-list() is [list: 3, 2, 1]
 end
 
-check "non-empty linked list to list is list with all elements":
-  result = empty-list
-    ^ linked-list(3, _)
-    ^ linked-list(2, _)
-    ^ linked-list(1, _)
-
-    result.to-list() is [list: 3, 2, 1]
+check "toList LIFO -> To list after a pop":
+  empty-list.push(1).push(2).push(3).peek() is 3
+  list1 = empty-list.push(1).push(2).push(3).pop()
+  list1.push(4).to-list() is [list: 4, 2, 1]
 end
 
-check "reversed empty list is empty list":
-  empty-list.reversed().to-list() is [list: ]
+check "reverse -> Reversed empty list has same values":
+  empty-list.reverse().to-list() is [list: ]
 end
 
-check "reversed singleton list is same list":
-  linked-list(1, empty-list).reversed() is linked-list(1, empty-list)
+check "reverse -> Reversed singleton list is same list":
+  empty-list.push(1).reverse().to-list() is [list: 1]
 end
 
-check "reverse non-empty list":
-  result = empty-list
-    ^ linked-list(3, _)
-    ^ linked-list(2, _)
-    ^ linked-list(1, _)
+check "reverse -> Reversed non-empty list is reversed":
+  empty-list.push(1).push(2).push(3).reverse().count() is 3
+  empty-list.push(1).push(2).push(3).reverse().peek() is 1
+  list1 = empty-list.push(1).push(2).push(3).reverse().pop()
+  list1.peek() is 2
+  list2 = list1.pop()
+  list2.peek() is 3
+  list2.pop()
+end
 
-  result.reversed().to-list() is [list: 1, 2, 3]
+check "reverse -> Double reverse":
+  empty-list.push(1).push(2).push(3).reverse().reverse().peek() is 3
+  list1 = empty-list.push(1).push(2).push(3).reverse().reverse().pop()
+  list1.peek() is 2
+  list2 = list1.pop()
+  list2.peek() is 1
+  list2.pop()
 end
