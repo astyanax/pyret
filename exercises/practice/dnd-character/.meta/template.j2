@@ -1,0 +1,36 @@
+{%- import "generator_macros.j2" as macros -%}
+
+{%- set ability_names = ["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"] -%}
+
+{%- macro test_case(case) -%}
+{%- if case.property == "modifier" -%}
+check {{ case.descriptions | join(" -> ") | quote }}:
+  blank-character().modifier({{ case.input.score | quote }}) is {{ case.expected | quote }}
+end
+{%- elif case.property == "ability" -%}
+check {{ case.descriptions | join(" -> ") | quote }}:
+  stat = blank-character().ability()
+  is-valid = lam(n): (n >= 3) and (n <= 18) end
+
+  is-valid(stat) is true
+end
+{%- elif case.property == "character" -%}
+check {{ case.descriptions | join(" -> ") | quote }}:
+  new-character = blank-character().randomize-stats()
+  is-valid = lam(n): (n >= 3) and (n <= 18) end
+{%- for ability in ability_names %}
+  is-valid(new-character.{{ ability }}) is true{% endfor %}
+
+  expected = 10 + new-character.modifier(new-character.constitution)
+  new-character.get-hitpoints() is expected
+end
+{%- endif -%}
+{%- endmacro -%}
+
+{{ macros.header() }}
+
+{{ include_solution }}
+{%- for case in cases %}
+
+{{ test_case(case) }}
+{%- endfor %}
